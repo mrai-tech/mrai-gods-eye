@@ -30,14 +30,17 @@ jobs:
           # UNAVAILABLE. These two patches point the fixable layers at the
           # public APIs directly, which the app can reach from the browser:
           #
-          # Satellites: /api/celestrak/<group> and /api/celestrak-satcat/<group>
-          # were server proxies for CelesTrak. CelesTrak sends
-          # Access-Control-Allow-Origin: *, so the browser can call it
+          # Satellites: /api/celestrak/<group> (and /api/celestrak-satcat/<group>
+          # on newer upstream) were server proxies for CelesTrak. CelesTrak
+          # sends Access-Control-Allow-Origin: *, so the browser can call it
           # directly — the repo already has celestrakTleUrl/celestrakSatcatUrl
           # helpers for exactly those URLs. The proxy's STALE-ERROR cache
           # header simply never appears on direct responses. The rocket
           # launches layer's /api/celestrak/active is the same proxy with
           # GROUP=active (the full active catalog), patched the same way.
+          # NOTE: v0.3.0 has no SATCAT fetch (it came later), so that half
+          # of the patch is conditional — it applies only when the line is
+          # there, instead of failing the build.
           #
           # Airports / boundaries: /api/overpass was a server proxy for
           # overpass-api.de. The app POSTs form-encoded data=<Overpass QL>
@@ -62,12 +65,17 @@ jobs:
           old_tle = "fetchImpl(`/api/celestrak/${group}`, { signal })"
           old_satcat = "fetchImpl(`/api/celestrak-satcat/${group}`, {"
           assert old_tle in s, 'satellite TLE fetch line not found'
-          assert old_satcat in s, 'satellite SATCAT fetch line not found'
           assert 'celestrakTleUrl' not in s, 'satellite patch already applied?'
           s = s.replace(old_tle, "fetchImpl(celestrakTleUrl(group), { signal })")
-          s = s.replace(old_satcat, "fetchImpl(celestrakSatcatUrl(group), {")
-          s = ("import { celestrakTleUrl, celestrakSatcatUrl } "
-               "from '../../data/spaceProviderRequests.js';\n" + s)
+          if old_satcat in s:
+              s = s.replace(old_satcat, "fetchImpl(celestrakSatcatUrl(group), {")
+              s = ("import { celestrakTleUrl, celestrakSatcatUrl } "
+                   "from '../../data/spaceProviderRequests.js';\n" + s)
+              print('satellite SATCAT patch applied')
+          else:
+              s = ("import { celestrakTleUrl } "
+                   "from '../../data/spaceProviderRequests.js';\n" + s)
+              print('satellite SATCAT line absent (pre-SATCAT upstream); TLE only')
           p.write_text(s)
 
           # --- Rocket launches: same CelesTrak proxy, GROUP=active ---
