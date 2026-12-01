@@ -6,6 +6,10 @@ on:
     paths: ["android/**", ".github/workflows/build-apk.yml"]
   workflow_dispatch:
 
+# The release step below needs to create/update GitHub releases.
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -37,3 +41,19 @@ jobs:
           name: gods-eye-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      # The in-app updater reads the latest release from the GitHub API
+      # (tag vX.Y.Z, asset app-debug.apk), so every build publishes one.
+      # Re-running for the same version just replaces the APK on the tag.
+      - name: Publish GitHub release
+        run: |
+          TAG="v$(grep -oP 'versionName = "\K[^"]+' android/app/build.gradle.kts)"
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" --title "Mrai God's Eye $TAG" \
+              --notes "Debug build from $GITHUB_SHA" "$APK"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}

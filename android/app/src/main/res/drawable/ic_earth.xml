@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coloured earth for the Mrai God's Eye launcher icon.
+     Adaptive-icon foreground (108dp viewport, safe zone is the middle 66dp):
+     blue ocean, green land, white clouds, red orbit ring. Not white, not
+     transparent — the earth in full dynamic colour.
+     Order matters: the ring is drawn FIRST so it sits behind the globe
+     (a clip-path clips everything after it, so the ring must come before). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Red orbit ring across the globe, with a satellite dot on it. -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M10,54 a44,16 0 1,0 88,0 a44,16 0 1,0 -88,0z"
+        android:strokeColor="#FF4D4D"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FF4D4D"
+        android:pathData="M88,44 a3.5,3.5 0 1,0 0,7 3.5,3.5 0 0,0 0,-7z" />
+    <!-- Ocean + land, clipped to the globe disc. -->
+    <clip-path android:pathData="M54,22a32,32 0 1,0 0,64 32,32 0 0,0 0,-64z" />
+    <path
+        android:fillColor="#1E88E5"
+        android:pathData="M54,22a32,32 0 1,0 0,64 32,32 0 0,0 0,-64z" />
+    <path
+        android:fillColor="#43A047"
+        android:pathData="M38,32 C44,26 52,28 50,36 C48,44 40,46 36,40 C33,35 34,34 38,32z" />
+    <path
+        android:fillColor="#43A047"
+        android:pathData="M62,44 C68,40 76,42 74,50 C72,56 64,56 61,51 C59,47 59,46 62,44z" />
+    <path
+        android:fillColor="#43A047"
+        android:pathData="M48,62 C54,58 62,60 60,66 C58,70 50,70 47,67 C45,64 45,64 48,62z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.75"
+        android:pathData="M30,48 Q44,42 58,48" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.6"
+        android:pathData="M52,66 Q66,60 80,66" />
+</vector>

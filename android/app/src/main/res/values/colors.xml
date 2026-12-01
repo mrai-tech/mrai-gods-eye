@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="night">#05070D</color>
-    <color name="teal_glow">#4FE3FF</color>
-    <color name="glass_white">#FFFFFF</color>
+    <!-- Crimson Sharingan palette. -->
+    <color name="crimson_primary">#FF4D4D</color>
+    <color name="crimson_deep">#C62828</color>
+    <color name="crimson_soft">#FFB3B3</color>
+    <color name="night_bg">#0D0505</color>
+    <color name="ic_launcher_background">#0D0505</color>
 </resources>

@@ -1,8 +1,25 @@
-# God's Eye — Mrai
+# Mrai God's Eye
 
 A light Android heart for **God's Eye View** (Bilawal Sidhu's open-source 3D globe).
 The heavy body lives elsewhere — on a server / GitHub Pages — the phone app is just
 a clean, glassy shell around it. No 3D engine is bundled in the APK.
+
+## v1.1 — Crimson Sharingan
+
+- **Name + icon:** Mrai God's Eye, coloured-earth launcher icon (blue ocean,
+  green land, red orbit ring — not white, not transparent).
+- **Theme:** Crimson Sharingan glass everywhere — red-tinted pill, dock,
+  splash orb, live dot, status/nav bars.
+- **Lite mode (on by default):** loads `?lite=1`, and the site build caps the
+  render resolution to 1x, so zooming stops lagging and tiles go clear much
+  faster; tiles are reused from cache. Turn it off in Settings for full
+  sharpness. The Lite hook lives in `deploy-web.yml` (injected into
+  `dist/index.html` at build time).
+- **In-app updater:** checks the latest GitHub release on launch (silent
+  unless an update exists), one-tap Update downloads the APK and opens the
+  installer. Settings has an auto-check toggle + "Check for updates".
+  `build-apk.yml` publishes a release (`vX.Y.Z`, asset `app-debug.apk`) on
+  every successful build, so the updater always has something to check.
 
 - **Web body:** God's Eye View v0.3.0, built from upstream on GitHub Actions and
   deployed to GitHub Pages by `.github/workflows/deploy-web.yml`.

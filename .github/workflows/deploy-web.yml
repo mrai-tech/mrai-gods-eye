@@ -22,6 +22,76 @@ jobs:
       - name: Clone upstream God's Eye View v0.3.0
         run: git clone --depth 1 --branch v0.3.0 https://github.com/bilawalsidhu/gods-eye-view.git web
 
+      - name: Patch static-build layer endpoints
+        working-directory: web
+        run: |
+          # Pages serves static files only — there is no Node server, so
+          # every /api/* call in the app 404s and its layer reports
+          # UNAVAILABLE. These two patches point the fixable layers at the
+          # public APIs directly, which the app can reach from the browser:
+          #
+          # Satellites: /api/celestrak/<group> and /api/celestrak-satcat/<group>
+          # were server proxies for CelesTrak. CelesTrak sends
+          # Access-Control-Allow-Origin: *, so the browser can call it
+          # directly — the repo already has celestrakTleUrl/celestrakSatcatUrl
+          # helpers for exactly those URLs. The proxy's STALE-ERROR cache
+          # header simply never appears on direct responses. The rocket
+          # launches layer's /api/celestrak/active is the same proxy with
+          # GROUP=active (the full active catalog), patched the same way.
+          #
+          # Airports / boundaries: /api/overpass was a server proxy for
+          # overpass-api.de. The app POSTs form-encoded data=<Overpass QL>
+          # with [out:json] already in the query — the exact shape the public
+          # endpoint takes, and it allows browser calls. The /status probe
+          # in requests.js tolerates a non-JSON answer and lets the query
+          # through. (Not verifiable from this VM: its egress proxy 406s
+          # overpass-api.de, so this one needs a live check on the phone.)
+          #
+          # NOT patched, on purpose — they cannot work from a static site:
+          # Live/Military Flights (OpenSky allows only its own origin,
+          # adsb.lol sends no CORS headers), Live Vessels (needs a live
+          # AISStream key + stream), CCTVs (catalog, health and frames all
+          # come from the server). Those need the real Node server hosted
+          # somewhere public.
+          python3 - <<'PY'
+          import pathlib
+
+          # --- Satellites: direct CelesTrak ---
+          p = pathlib.Path('src/layers/satellites/source.js')
+          s = p.read_text()
+          old_tle = "fetchImpl(`/api/celestrak/${group}`, { signal })"
+          old_satcat = "fetchImpl(`/api/celestrak-satcat/${group}`, {"
+          assert old_tle in s, 'satellite TLE fetch line not found'
+          assert old_satcat in s, 'satellite SATCAT fetch line not found'
+          assert 'celestrakTleUrl' not in s, 'satellite patch already applied?'
+          s = s.replace(old_tle, "fetchImpl(celestrakTleUrl(group), { signal })")
+          s = s.replace(old_satcat, "fetchImpl(celestrakSatcatUrl(group), {")
+          s = ("import { celestrakTleUrl, celestrakSatcatUrl } "
+               "from '../../data/spaceProviderRequests.js';\n" + s)
+          p.write_text(s)
+
+          # --- Rocket launches: same CelesTrak proxy, GROUP=active ---
+          p = pathlib.Path('src/layers/launches/source.js')
+          s = p.read_text()
+          old = "fetchImpl('/api/celestrak/active', { signal })"
+          assert old in s, 'launches active-TLE fetch line not found'
+          assert 'celestrakTleUrl' not in s, 'launches patch already applied?'
+          s = s.replace(old, "fetchImpl(celestrakTleUrl('active'), { signal })")
+          s = ("import { celestrakTleUrl } "
+               "from '../../data/spaceProviderRequests.js';\n" + s)
+          p.write_text(s)
+
+          # --- Airports / boundaries: direct Overpass ---
+          p = pathlib.Path('src/services/requests.js')
+          s = p.read_text()
+          old = "boundaries: '/api/overpass',"
+          assert old in s, 'overpass endpoint line not found'
+          assert 'overpass-api.de' not in s, 'overpass patch already applied?'
+          s = s.replace(old, "boundaries: 'https://overpass-api.de/api/interpreter',")
+          p.write_text(s)
+          print('layer patches applied: satellites + launches -> direct CelesTrak, boundaries -> direct Overpass')
+          PY
+
       - name: Set up Node 24
         uses: actions/setup-node@v4
         with:
@@ -42,6 +112,24 @@ jobs:
           # Relative base './' keeps every asset under dist/ and makes all
           # references relative, which works at any subpath.
           npm run build -- --base=./
+
+      - name: Lite mode hook (cap render resolution when ?lite=1)
+        working-directory: web
+        run: |
+          # The Android app's Lite mode loads ?embed=1&lite=1. This inline
+          # script runs before the main bundle and caps devicePixelRatio at
+          # 1x, so Cesium shades far fewer pixels: zooming stops lagging on
+          # weak phones and tiles go clear much faster. Full-quality loads
+          # (no lite param) are untouched.
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('dist/index.html')
+          html = p.read_text()
+          hook = '<script>try{if(new URLSearchParams(location.search).get(\'lite\')===\'1\'){Object.defineProperty(window,\'devicePixelRatio\',{get:function(){return 1}});}}catch(e){}</script>'
+          if 'devicePixelRatio' not in html:
+              p.write_text(html.replace('<head>', '<head>\n    ' + hook, 1))
+          print('lite hook present:', 'devicePixelRatio' in p.read_text())
+          PY
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
