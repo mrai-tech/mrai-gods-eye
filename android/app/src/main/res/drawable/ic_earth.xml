@@ -1,45 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Coloured earth for the Mrai God's Eye launcher icon.
-     Adaptive-icon foreground (108dp viewport, safe zone is the middle 66dp):
-     blue ocean, green land, white clouds, red orbit ring. Not white, not
-     transparent — the earth in full dynamic colour.
-     Order matters: the ring is drawn FIRST so it sits behind the globe
-     (a clip-path clips everything after it, so the ring must come before). -->
+<!-- Launcher icon: the ORIGINAL globe (ic_globe), exactly as before, in
+     earth colour. Same geometry, no new shapes: a green disc behind, the
+     original globe path on top in ocean blue, so the grid lines read green.
+     No orbit ring, no satellite, no clouds, no emoji-style blobs — the old
+     icon, coloured. The globe path is ic_globe scaled 3.2x from its 24
+     viewport into this 108 viewport (centre 54,54, r=32). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Red orbit ring across the globe, with a satellite dot on it. -->
+    <!-- Green behind: shows through the globe's grid lines. -->
     <path
-        android:fillColor="#00000000"
-        android:pathData="M10,54 a44,16 0 1,0 88,0 a44,16 0 1,0 -88,0z"
-        android:strokeColor="#FF4D4D"
-        android:strokeWidth="3"
-        android:strokeLineCap="round" />
-    <path
-        android:fillColor="#FF4D4D"
-        android:pathData="M88,44 a3.5,3.5 0 1,0 0,7 3.5,3.5 0 0,0 0,-7z" />
-    <!-- Ocean + land, clipped to the globe disc. -->
-    <clip-path android:pathData="M54,22a32,32 0 1,0 0,64 32,32 0 0,0 0,-64z" />
+        android:fillColor="#43A047"
+        android:pathData="M54,22a32,32 0 1,0 0,64 32,32 0 0,0 0,-64z" />
+    <!-- The original ic_globe path, scaled into the 108 viewport. -->
     <path
         android:fillColor="#1E88E5"
-        android:pathData="M54,22a32,32 0 1,0 0,64 32,32 0 0,0 0,-64z" />
-    <path
-        android:fillColor="#43A047"
-        android:pathData="M38,32 C44,26 52,28 50,36 C48,44 40,46 36,40 C33,35 34,34 38,32z" />
-    <path
-        android:fillColor="#43A047"
-        android:pathData="M62,44 C68,40 76,42 74,50 C72,56 64,56 61,51 C59,47 59,46 62,44z" />
-    <path
-        android:fillColor="#43A047"
-        android:pathData="M48,62 C54,58 62,60 60,66 C58,70 50,70 47,67 C45,64 45,64 48,62z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillAlpha="0.75"
-        android:pathData="M30,48 Q44,42 58,48" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:fillAlpha="0.6"
-        android:pathData="M52,66 Q66,60 80,66" />
+        android:pathData="M 54,22 a 32,32,0,1,0,0,64 32,32,0,0,0,0,-64 z M 54,28.4 a 25.6,25.6,0,0,1,25.28,22.4 h -9.92 a 48,48,0,0,0,-3.84,-13.44 A 25.6,25.6,0,0,1,54,28.4 z M 48.24,30 A 41.6,41.6,0,0,1,52.4,50.8 H 41.84 a 25.6,25.6,0,0,1,6.4,-20.8 z M 28.72,50.8 h 9.92 a 41.6,41.6,0,0,0,0,6.4 H 28.72 a 25.6,25.6,0,0,1,0,-6.4 z M 41.84,57.2 h 10.56 a 41.6,41.6,0,0,1,-4.16,20.8 A 25.6,25.6,0,0,1,41.84,57.2 z M 54,79.6 a 25.6,25.6,0,0,1,-11.52,-8.96 A 48,48,0,0,0,64.24,57.2 h 9.92 A 25.6,25.6,0,0,1,54,79.6 z M 69.36,57.2 a 41.6,41.6,0,0,0,0,-6.4 h 9.92 a 25.6,25.6,0,0,1,0,6.4 z" />
 </vector>

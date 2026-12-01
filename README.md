@@ -6,8 +6,9 @@ a clean, glassy shell around it. No 3D engine is bundled in the APK.
 
 ## v1.1 — Crimson Sharingan
 
-- **Name + icon:** Mrai God's Eye, coloured-earth launcher icon (blue ocean,
-  green land, red orbit ring — not white, not transparent).
+- **Name + icon:** Mrai God's Eye, launcher icon is the original globe
+  exactly as before, in earth colour (ocean blue, green grid — not white,
+  not transparent, no emoji look). v1.1.1.
 - **Theme:** Crimson Sharingan glass everywhere — red-tinted pill, dock,
   splash orb, live dot, status/nav bars.
 - **Lite mode (on by default):** loads `?lite=1`, and the site build caps the
